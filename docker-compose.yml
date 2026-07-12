@@ -1,0 +1,20 @@
+services:
+  web:
+    image: ghcr.io/scholarpress-workshop/scholarpress-publish-ui:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - RUST_SERVICE_URL=http://rust-doc-service:4000
+      - LLM_BASE_URL=https://reallms.rescloud.iu.edu/direct/v1
+      - LLM_MODEL=gemma-4-31B-it
+    depends_on:
+      - rust-doc-service
+
+  rust-doc-service:
+    image: ghcr.io/scholarpress-workshop/scholarpress-backend-publish-service:latest
+    ports:
+      - "4000:4000"
+    environment:
+      - CATALOG_PATH=/app/catalog
+    volumes:
+      - ../scholarpress-catalog:/app/catalog:ro
