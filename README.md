@@ -1,31 +1,31 @@
 # scholarpress-deliver
 
-One-command deployment for the ScholarPress ecosystem. Pulls pre-built images from GHCR — no source builds required.
+One-command deployment for the ScholarPress ecosystem.
 
 ## Quick start
 
 ```bash
-git clone https://github.com/scholarpress-workshop/scholarpress-catalog ../scholarpress-catalog
-docker-compose up
+git clone https://github.com/scholarpress-workshop/scholarpress-catalog
 ```
 
-Open http://localhost:3000.
+The `sp-mcp` binary (from [`scholarpress-backend`](https://github.com/scholarpress-workshop/scholarpress-backend))
+replaces the previous Docker-based publish service. Configure it in your agent
+harness's MCP settings. See [sp-mcp README](https://github.com/scholarpress-workshop/scholarpress-backend/tree/main/crates/sp-mcp)
+for setup instructions.
 
 ## Architecture
 
-Pulls two images from GitHub Container Registry:
+The previous publish service (Docker images `scholarpress-publish-ui` and
+`scholarpress-backend-publish-service`) has been deprecated. The new
+architecture uses `sp-mcp` as an stdio MCP server, consumed directly by
+any MCP-compliant agent harness (OpenCode, Claude Code, Cursor, etc.).
 
-| Service | Image | Port |
-|---------|-------|------|
-| Web UI | `ghcr.io/scholarpress-workshop/scholarpress-publish-ui:latest` | 3000 |
-| Doc Service | `ghcr.io/scholarpress-workshop/scholarpress-backend-publish-service:latest` | 4000 |
-
-The catalog is mounted as a read-only volume at runtime — update catalog data without rebuilding images.
+The catalog is mounted as a local directory at runtime — update catalog
+data without rebuilding.
 
 ## Environment
 
-| Variable | Default | Service |
+| Variable | Default | Purpose |
 |----------|---------|---------|
-| `LLM_BASE_URL` | `https://reallms.rescloud.iu.edu/direct/v1` | web |
-| `LLM_MODEL` | `gemma-4-31B-it` | web |
-| `CATALOG_PATH` | `/app/catalog` | rust-doc-service |
+| `SCHOLARPRESS_CATALOG_PATH` | `../scholarpress-catalog` | Path to a local catalog checkout |
+| `SCHOLARPRESS_WORKSPACE_ROOT` | `~/.scholarpress/workspaces` | Root for per-job scratch directories |
